@@ -25,6 +25,8 @@
     <string name="perm_post_hint">The waiting notice and the charging prompt.</string>
     <string name="perm_fullscreen">Full-screen alerts</string>
     <string name="perm_fullscreen_hint">Opens the clock over the lock screen.</string>
+    <string name="perm_miui">Xiaomi: lock screen</string>
+    <string name="perm_miui_hint">In Other permissions, allow “Show on Lock screen” and “Open new windows while running in the background”.</string>
     <string name="perm_battery">Unrestricted battery</string>
     <string name="perm_battery_hint">Keeps the charger watcher alive.</string>
     <string name="perm_on">On</string>

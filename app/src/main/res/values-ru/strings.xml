@@ -25,6 +25,8 @@
     <string name="perm_post_hint">Уведомление об ожидании и приглашение при зарядке.</string>
     <string name="perm_fullscreen">Полноэкранные оповещения</string>
     <string name="perm_fullscreen_hint">Открывает часы поверх экрана блокировки.</string>
+    <string name="perm_miui">Xiaomi: экран блокировки</string>
+    <string name="perm_miui_hint">В «Других разрешениях» разрешите «Показ на экране блокировки» и «Открытие новых окон в фоне».</string>
     <string name="perm_battery">Без ограничений батареи</string>
     <string name="perm_battery_hint">Не даёт системе выключить слежение за зарядкой.</string>
     <string name="perm_on">Включено</string>

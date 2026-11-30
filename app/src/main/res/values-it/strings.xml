@@ -25,6 +25,8 @@
     <string name="perm_post_hint">L\'avviso di attesa e l\'invito in ricarica.</string>
     <string name="perm_fullscreen">Avvisi a schermo intero</string>
     <string name="perm_fullscreen_hint">Apre l\'orologio sopra la schermata di blocco.</string>
+    <string name="perm_miui">Xiaomi: schermata di blocco</string>
+    <string name="perm_miui_hint">In Altre autorizzazioni, consenti «Mostra sulla schermata di blocco» e «Apri nuove finestre in background».</string>
     <string name="perm_battery">Batteria senza limiti</string>
     <string name="perm_battery_hint">Impedisce al sistema di fermare il controllo del caricatore.</string>
     <string name="perm_on">Attivo</string>

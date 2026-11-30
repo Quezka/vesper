@@ -24,6 +24,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import io.github.quezka.vesper.data.Prefs
 import io.github.quezka.vesper.service.ClockLauncher
+import io.github.quezka.vesper.service.Miui
 import io.github.quezka.vesper.service.NoticeFeed
 import io.github.quezka.vesper.service.PowerWatcher
 
@@ -79,6 +80,9 @@ class MainActivity : ComponentActivity() {
                 Build.VERSION.SDK_INT < 34 || nm.canUseFullScreenIntent(),
                 if (Build.VERSION.SDK_INT >= 34) Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, pkg) else null,
             ),
+        ) + (if (Miui.isMiui()) listOf(
+            PermissionState(PermissionKind.MIUI_LOCK_SCREEN, Miui.lockScreenAllowed(context), Miui.permissionEditor(context)),
+        ) else emptyList()) + listOf(
             PermissionState(
                 PermissionKind.BATTERY, pm.isIgnoringBatteryOptimizations(context.packageName),
                 Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, pkg),
@@ -87,7 +91,7 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-enum class PermissionKind { NOTICE_ACCESS, OVERLAY, POST_NOTIFICATIONS, FULL_SCREEN, BATTERY }
+enum class PermissionKind { NOTICE_ACCESS, OVERLAY, POST_NOTIFICATIONS, FULL_SCREEN, MIUI_LOCK_SCREEN, BATTERY }
 
 /** One permission row: whether it is granted and the system screen that grants it (null = ask in-app). */
 data class PermissionState(val kind: PermissionKind, val granted: Boolean, val grantIntent: Intent?)

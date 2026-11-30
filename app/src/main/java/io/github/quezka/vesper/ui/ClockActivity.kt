@@ -31,6 +31,8 @@ class ClockActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         prefs = Prefs(this)
         ClockLauncher.dismissPrompt(this)
+        setShowWhenLocked(true)
+        setTurnScreenOn(true)
 
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         window.attributes = window.attributes.apply { screenBrightness = prefs.brightness / 100f }

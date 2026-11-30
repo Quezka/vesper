@@ -1,5 +1,6 @@
 package io.github.quezka.vesper.service
 
+import android.app.KeyguardManager
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -8,6 +9,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.os.BatteryManager
+import android.os.PowerManager
 import android.provider.Settings
 import io.github.quezka.vesper.R
 import io.github.quezka.vesper.ui.ClockActivity
@@ -40,9 +42,16 @@ object ClockLauncher {
 
     fun open(context: Context) {
         val intent = Intent(context, ClockActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+        val locked = context.getSystemService(KeyguardManager::class.java).isKeyguardLocked ||
+            !context.getSystemService(PowerManager::class.java).isInteractive
+        if (locked) wake(context) // screen off: start alone stays dark | gets dropped
         if (Settings.canDrawOverlays(context)) {
-            context.startActivity(intent)
-            return
+            try {
+                context.startActivity(intent)
+            } catch (_: Exception) {
+            }
+            if (!locked) return
+            // locked: miui may drop the background start -> full-screen notification as well (system opens it)
         }
         val pi = PendingIntent.getActivity(context, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val n = Notification.Builder(context, CHANNEL_CHARGING)
@@ -55,6 +64,13 @@ object ClockLauncher {
             .setAutoCancel(true)
             .build()
         context.getSystemService(NotificationManager::class.java).notify(ID_CHARGING, n)
+    }
+
+    @Suppress("DEPRECATION") // only way for a service to light the screen; released after 5 s
+    private fun wake(context: Context) {
+        val pm = context.getSystemService(PowerManager::class.java)
+        pm.newWakeLock(PowerManager.SCREEN_BRIGHT_WAKE_LOCK or PowerManager.ACQUIRE_CAUSES_WAKEUP, "vesper:charge")
+            .acquire(5_000)
     }
 
     fun dismissPrompt(context: Context) = context.getSystemService(NotificationManager::class.java).cancel(ID_CHARGING)

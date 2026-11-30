@@ -149,6 +149,7 @@ private fun permissionText(kind: PermissionKind): Pair<String, String> = when (k
     PermissionKind.OVERLAY -> stringResource(R.string.perm_overlay) to stringResource(R.string.perm_overlay_hint)
     PermissionKind.POST_NOTIFICATIONS -> stringResource(R.string.perm_post) to stringResource(R.string.perm_post_hint)
     PermissionKind.FULL_SCREEN -> stringResource(R.string.perm_fullscreen) to stringResource(R.string.perm_fullscreen_hint)
+    PermissionKind.MIUI_LOCK_SCREEN -> stringResource(R.string.perm_miui) to stringResource(R.string.perm_miui_hint)
     PermissionKind.BATTERY -> stringResource(R.string.perm_battery) to stringResource(R.string.perm_battery_hint)
 }
 

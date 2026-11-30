@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.7.0] - 2026-11-30
+
+- **The clock opens on a locked phone.** Plugging in with the screen off or locked now lights the screen and brings the clock up over the lock screen.
+- On Xiaomi phones a new row in Access points to the two extra permissions Xiaomi needs ("Show on Lock screen" and "Open new windows while running in the background").
+
 ## [0.6.1] - 2026-11-15
 
 - **New icon**, drawn like every other Quezka app: the same rounded square in its own plain colour with a white symbol.
