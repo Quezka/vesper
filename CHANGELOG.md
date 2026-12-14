@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.0] - 2026-12-14
+
+- **Easier to read:** bigger text in Settings and on the clock, with readable hints, a larger battery line and date, and bigger app names and times on notification cards.
+- Settings and Close on the clock, and every settings row, are bigger targets.
+- The Permissions card says when every permission is already on, instead of looking empty.
+- The Quire switch is off while Quire isn't installed, and says why.
+
 ## [0.7.0] - 2026-11-30
 
 - **The clock opens on a locked phone.** Plugging in with the screen off or locked now lights the screen and brings the clock up over the lock screen.
