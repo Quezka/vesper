@@ -168,7 +168,7 @@ fun ClockScreen(
                 Text(
                     dateText(now, locale, datePattern),
                     color = soft,
-                    fontSize = (timeSize.value / 8).coerceIn(14f, 28f).sp,
+                    fontSize = (timeSize.value / 8).coerceIn(20f, 28f).sp,  // >= 20sp: readable from the pillow
                     textAlign = TextAlign.Center,
                 )
                 quire?.let { QuireLines(it, now.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli(), focusNow, ink, soft, locale) }
@@ -178,7 +178,7 @@ fun ClockScreen(
         val list: @Composable (Modifier) -> Unit = { mod ->
             Column(mod.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (rows.isEmpty()) {
-                    Text(stringResource(R.string.no_notices), color = Color(0xFF50555E), fontSize = 13.sp, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
+                    Text(stringResource(R.string.no_notices), color = Muted, fontSize = 16.sp, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
                 }
                 rows.forEach { row ->
                     NoticeCard(row, locale, onHide = {
@@ -204,7 +204,7 @@ fun ClockScreen(
                     if (prefs.showNotices) {
                         list(Modifier.fillMaxWidth().heightIn(max = screenHeight * 0.5f).padding(bottom = 8.dp))
                         if (rows.isNotEmpty()) {
-                            Text(stringResource(R.string.hold_to_hide), color = Color(0xFF50555E), fontSize = 11.sp, modifier = Modifier.padding(top = 8.dp))
+                            Text(stringResource(R.string.hold_to_hide), color = Muted, fontSize = 14.sp, modifier = Modifier.padding(top = 8.dp))
                         }
                     }
                 }
@@ -278,12 +278,12 @@ private fun QuireLines(feed: QuireFeed, nowMs: Long, focusNowMs: Long, ink: Colo
 private fun BatteryLine(battery: BatteryState, color: Color) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Box(
-            Modifier.size(8.dp).clip(CircleShape)
+            Modifier.size(10.dp).clip(CircleShape)
                 .background(if (battery.charging) Palette.Success else Palette.Amber)
         )
         Spacer(Modifier.width(8.dp))
         val label = stringResource(if (battery.charging) R.string.battery_charging else R.string.battery_not_charging)
-        Text("$label · ${battery.percent}%", color = color, fontSize = 14.sp)
+        Text("$label · ${battery.percent}%", color = color, fontSize = 18.sp)
     }
 }
 
@@ -314,10 +314,10 @@ private fun NoticeCard(row: AppDigest, locale: Locale, onHide: () -> Unit) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     row.appName.uppercase(locale) + if (row.count > 1) "  ·  ${row.count}" else "",
-                    color = Muted, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, maxLines = 1,
+                    color = Muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1,
                     overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
                 )
-                Text(shortTime(row.postedAt, ZoneId.systemDefault(), locale), color = Muted, fontSize = 11.sp)
+                Text(shortTime(row.postedAt, ZoneId.systemDefault(), locale), color = Muted, fontSize = 13.sp)
             }
             if (row.title.isNotBlank()) {
                 Text(row.title, color = Color(0xFFECEDEF), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 2.dp))
@@ -331,14 +331,16 @@ private fun NoticeCard(row: AppDigest, locale: Locale, onHide: () -> Unit) {
 
 @Composable
 private fun Pill(label: String, onClick: () -> Unit) {
-    Text(
-        label,
-        color = Color(0xFFECEDEF),
-        fontSize = 14.sp,
-        modifier = Modifier
-            .clip(RoundedCornerShape(20.dp))
+    // >= 48dp target <- tapped half asleep in the dark
+    Box(
+        Modifier
+            .heightIn(min = 48.dp)
+            .clip(RoundedCornerShape(24.dp))
             .background(Color(0xFF202226))
             .clickable(onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 8.dp),
-    )
+            .padding(horizontal = 18.dp, vertical = 12.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(label, color = Color(0xFFECEDEF), fontSize = 16.sp)
+    }
 }

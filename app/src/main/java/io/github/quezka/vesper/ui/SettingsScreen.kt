@@ -9,6 +9,12 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material3.Icon
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
@@ -37,7 +43,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import io.github.quezka.vesper.BuildConfig
 import io.github.quezka.vesper.R
 import io.github.quezka.vesper.data.Prefs
@@ -86,8 +91,8 @@ fun SettingsScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Column {
-                Text(stringResource(R.string.app_name), style = MaterialTheme.typography.titleLarge)
-                Text(stringResource(R.string.tagline), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.tagline), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
 
             Section(stringResource(R.string.sec_status)) {
@@ -99,6 +104,12 @@ fun SettingsScreen(
             }
 
             Section(stringResource(R.string.sec_access)) {
+                // all on -> say so <- card w/ title only looked empty
+                if (permissions.all { it.granted }) Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Filled.CheckCircle, null, tint = MaterialTheme.colorScheme.tertiary, modifier = Modifier.size(28.dp))
+                    Spacer(Modifier.width(12.dp))
+                    Text(stringResource(R.string.perm_all_on), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
+                }
                 permissions.forEach { p ->
                     val (title, hint) = permissionText(p.kind)
                     PermissionRow(title, hint, p.granted) {
@@ -108,11 +119,14 @@ fun SettingsScreen(
             }
 
             Section(stringResource(R.string.sec_quire)) {
-                SwitchRow(stringResource(R.string.quire_show), stringResource(R.string.quire_show_hint), showQuire) { showQuire = it; prefs.showQuire = it }
                 val quireAllowed = QuireLink.allowed(LocalContext.current)
                 val quireInstalled = QuireLink.installed(LocalContext.current)
+                // no quire -> switch off + disabled (pref kept for when it is installed)
+                if (!quireInstalled) Text(stringResource(R.string.quire_missing), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
+                SwitchRow(stringResource(R.string.quire_show), stringResource(R.string.quire_show_hint), showQuire && quireInstalled,
+                    enabled = quireInstalled) { showQuire = it; prefs.showQuire = it }
                 when {
-                    !quireInstalled -> Text(stringResource(R.string.quire_missing), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
+                    !quireInstalled -> {}
                     quireAllowed -> Text(stringResource(R.string.perm_on), color = MaterialTheme.colorScheme.tertiary, fontWeight = FontWeight.SemiBold)
                     else -> Button(onClick = onAskQuire, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.quire_allow)) }
                 }
@@ -123,7 +137,7 @@ fun SettingsScreen(
                 SwitchRow(stringResource(R.string.seconds), null, seconds) { seconds = it; prefs.seconds = it }
                 SwitchRow(stringResource(R.string.night_tint), stringResource(R.string.night_tint_hint), nightTint) { nightTint = it; prefs.nightTint = it }
                 SwitchRow(stringResource(R.string.show_notices), null, showNotices) { showNotices = it; prefs.showNotices = it }
-                Text(stringResource(R.string.brightness) + " · ${brightness.toInt()}%", fontSize = 15.sp)
+                Text(stringResource(R.string.brightness) + " · ${brightness.toInt()}%", style = MaterialTheme.typography.bodyLarge)
                 Slider(
                     value = brightness,
                     onValueChange = { brightness = it },
@@ -232,22 +246,22 @@ private fun Section(title: String, content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun SwitchRow(title: String, hint: String?, checked: Boolean, onChange: (Boolean) -> Unit) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+private fun SwitchRow(title: String, hint: String?, checked: Boolean, enabled: Boolean = true, onChange: (Boolean) -> Unit) {
+    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f).padding(end = 12.dp)) {
-            Text(title, fontSize = 15.sp)
-            if (hint != null) Text(hint, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(title, style = MaterialTheme.typography.bodyLarge)
+            if (hint != null) Text(hint, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        Switch(checked = checked, onCheckedChange = onChange)
+        Switch(checked = checked, onCheckedChange = onChange, enabled = enabled)
     }
 }
 
 @Composable
 private fun PermissionRow(title: String, hint: String, granted: Boolean, onGrant: () -> Unit) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f).padding(end = 12.dp)) {
-            Text(title, fontSize = 15.sp)
-            Text(hint, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(title, style = MaterialTheme.typography.bodyLarge)
+            Text(hint, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         if (granted) {
             Text(stringResource(R.string.perm_on), color = MaterialTheme.colorScheme.tertiary, fontWeight = FontWeight.SemiBold)
